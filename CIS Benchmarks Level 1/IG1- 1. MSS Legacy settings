@@ -1,4 +1,4 @@
-# CIS Benchmarks Level 1/IG1- 1. MSS Legacy settings 
+# CIS Benchmarks Level 1/IG1- 1. MSS Legacy settings detection script
 $Controls = @(
     @{
         ID = "1.1"
