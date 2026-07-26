@@ -1,0 +1,52 @@
+# CIS Benchmarks Level 1/IG1- 1. MSS Legacy settings 
+$Controls = @(
+    @{
+        ID = "1.1"
+        Name = "Allow Cortana Above Lock"
+        Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search"
+        ValueName = "AllowCortanaAboveLock"
+        ExpectedValue = 0
+        Type = "DWord"
+    },
+    @{
+        ID = "1.2"
+        Name = "Allow Toasts"
+        Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications"
+        ValueName = "NoToastApplicationNotificationOnLockScreen"
+        ExpectedValue = 1
+        Type = "DWord"
+    }
+)
+
+$FailedControls = @()
+
+foreach ($Control in $Controls) {
+
+    try {
+        $CurrentValue = Get-ItemPropertyValue
+            -Path $Control.Path
+            -Name $Control.ValueName
+            -ErrorAction Stop
+
+        if ($CurrentValue -ne $Control.ExpectedValue) {
+            $FailedControls += $Control
+            Write-Output "NON-COMPLIANT: $($Control.ID) $($Control.Name)"
+        }
+        else {
+            Write-Output "COMPLIANT: $($Control.ID) $($Control.Name)"
+        }
+    }
+    catch {
+        $FailedControls += $Control
+        Write-Output "MISSING: $($Control.ID) $($Control.Name)"
+    }
+}
+
+Write-Output ""
+Write-Output "Total Controls Checked: $($Controls.Count)"
+Write-Output "Compliant Controls: $($Controls.Count - $FailedControls.Count)"
+Write-Output "Non-Compliant Controls: $($FailedControls.Count)"
+
+if ($FailedControls.Count -gt 0) {
+    Exit 1
+}
