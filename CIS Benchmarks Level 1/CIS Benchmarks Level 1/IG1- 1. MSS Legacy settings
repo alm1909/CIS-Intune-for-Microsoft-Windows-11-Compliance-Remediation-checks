@@ -1,0 +1,75 @@
+# ==========================================================
+# CIS Remediation Script
+# ==========================================================
+
+$Controls = @(
+    @{
+        ID = "1.1"
+        Name = "Allow Cortana Above Lock"
+        Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search"
+        ValueName = "AllowCortanaAboveLock"
+        ExpectedValue = 0
+        Type = "DWord"
+    },
+    @{
+        ID = "1.2"
+        Name = "Allow Toasts"
+        Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications"
+        ValueName = "NoToastApplicationNotificationOnLockScreen"
+        ExpectedValue = 1
+        Type = "DWord"
+    }
+)
+
+Write-Output "====== CIS Remediation Started ======"
+
+foreach ($Control in $Controls) {
+
+    if (!(Test-Path $Control.Path)) {
+        New-Item -Path $Control.Path -Force | Out-Null
+    }
+
+    New-ItemProperty
+        -Path $Control.Path
+        -Name $Control.ValueName
+        -Value $Control.ExpectedValue
+        -PropertyType $Control.Type
+        -Force | Out-Null
+
+    Write-Output "REMEDIATED: $($Control.ID) $($Control.Name)"
+}
+
+Write-Output ""
+Write-Output "====== Post Remediation Compliance Check ======"
+
+$Compliant = 0
+$NonCompliant = 0
+
+foreach ($Control in $Controls) {
+
+    try {
+        $CurrentValue = Get-ItemPropertyValue
+            -Path $Control.Path
+            -Name $Control.ValueName
+            -ErrorAction Stop
+
+        if ($CurrentValue -eq $Control.ExpectedValue) {
+            $Compliant++
+        }
+        else {
+            $NonCompliant++
+        }
+    }
+    catch {
+        $NonCompliant++
+    }
+}
+
+$Percent = :Round(($Compliant / $Controls.Count) * 100,2)
+
+Write-Output "Total Controls: $($Controls.Count)"
+Write-Output "Compliant Controls: $Compliant"
+Write-Output "Non-Compliant Controls: $NonCompliant"
+Write-Output "Compliance Percentage: $Percent%"
+
+Write-Output "====== CIS Remediation Complete ======"
